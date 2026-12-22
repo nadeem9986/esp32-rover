@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.ARES1" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">#E85D2A</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#4D1D0D</item>
+        <item name="colorOnPrimaryContainer">#FFDAD0</item>
+        <item name="colorSecondary">#38BDF8</item>
+        <item name="colorOnSecondary">#00344A</item>
+        <item name="android:colorBackground">#080B12</item>
+        <item name="colorSurface">#101623</item>
+        <item name="colorSurfaceVariant">#1A2336</item>
+        <item name="colorOutline">#2E3B55</item>
+        <item name="android:statusBarColor">#080B12</item>
+        <item name="android:navigationBarColor">#080B12</item>
+    </style>
+</resources>
