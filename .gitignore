@@ -1,0 +1,18 @@
+# PlatformIO
+.pio/
+**/.pio/
+
+# Secrets / local Wi-Fi overrides (optional)
+**/secrets.h
+
+# IDE / OS
+.vscode/
+.DS_Store
+Thumbs.db
+*.pyc
+__pycache__/
+
+# Android / Gradle
+rover-app/.gradle/
+rover-app/app/build/
+rover-app/local.properties
