@@ -7,6 +7,7 @@
 #include "config.h"
 #include "web_ui.h"
 #include "motor_driver.h"
+#include "safety.h"
 
 MotorDriver motors;
 WebServer httpServer(80);
@@ -15,6 +16,7 @@ WebSocketsServer wsServer(81);
 unsigned long lastDriveCmdMs = 0;
 unsigned long lastTelemetryMs = 0;
 bool motorsActive = false;
+bool apInsecure = false;   // true when AP_PASS is the shipped default or too short
 
 void handleRoot() {
     String html = FPSTR(WEB_UI_HTML);
@@ -30,7 +32,8 @@ void handleStatus() {
     json += "\"clients\":" + String(WiFi.softAPgetStationNum()) + ",";
     json += "\"left\":" + String(motors.leftDir()) + ",";
     json += "\"right\":" + String(motors.rightDir()) + ",";
-    json += "\"uptime_ms\":" + String(millis());
+    json += "\"uptime_ms\":" + String(millis()) + ",";
+    json += "\"ap_insecure\":" + String(apInsecure ? "true" : "false");
     json += "}";
     httpServer.send(200, "application/json", json);
 }
@@ -88,13 +91,22 @@ void onWsEvent(uint8_t num, WStype_t type, uint8_t* payload, size_t length) {
 }
 
 void startAccessPoint() {
+    // Check the password before the AP comes up: the shipped default lets anyone in range
+    // drive the rover, and anything under 8 characters means WiFi.softAP() never starts.
+    const rover::ApPasswordStatus passStatus = rover::checkApPassword(AP_PASS);
+    apInsecure = (passStatus != rover::ApPasswordStatus::ok);
+    if (apInsecure) {
+        Serial.printf("[AP] WARNING: %s. Set AP_PASS in include/config.h.\n",
+                      rover::apPasswordStatusText(passStatus));
+    }
+
     WiFi.mode(WIFI_AP);
     WiFi.setSleep(false);
     WiFi.softAPConfig(IPAddress(192, 168, 4, 1), IPAddress(192, 168, 4, 1), IPAddress(255, 255, 255, 0));
     WiFi.softAP(AP_SSID, AP_PASS, 1, 0, 4);
 
-    Serial.printf("[AP] SSID: %s | Pass: %s | IP: %s\n",
-                  AP_SSID, AP_PASS, WiFi.softAPIP().toString().c_str());
+    // The password is deliberately not printed: the serial log is often captured or shared.
+    Serial.printf("[AP] SSID: %s | IP: %s\n", AP_SSID, WiFi.softAPIP().toString().c_str());
 
     if (MDNS.begin(MDNS_HOSTNAME)) {
         MDNS.addService("http", "tcp", 80);
