@@ -24,8 +24,6 @@ private:
     struct TrackPins {
         uint8_t in1Pin;
         uint8_t in2Pin;
-        uint8_t ch1;
-        uint8_t ch2;
     };
 
     void applyTrack(const TrackPins& track, int dir);
