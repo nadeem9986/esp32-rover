@@ -574,6 +574,20 @@ const char WEB_UI_HTML[] PROGMEM = R"rawliteral(
   window.addEventListener('keyup', (e) => {
     if (keys.delete(e.code)) evalKeys();
   });
+
+  // The dead-man switch is the heartbeat below, and it only helps while this page is running.
+  // If the tab loses focus, the phone locks, or the page is hidden, keyup never fires, so the
+  // held key stays in the set and the 200 ms heartbeat keeps feeding the firmware's 600 ms
+  // watchdog: the rover keeps driving with nobody watching. Drop everything on the way out.
+  function panicStop() {
+    keys.clear();
+    eStop();
+  }
+  window.addEventListener('blur', panicStop);
+  window.addEventListener('pagehide', panicStop);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') panicStop();
+  });
 </script>
 </body>
 </html>
